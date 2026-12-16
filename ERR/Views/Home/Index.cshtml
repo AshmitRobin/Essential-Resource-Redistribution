@@ -1,0 +1,25 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    var role = User.IsInRole(AppRoles.Admin) ? AppRoles.Admin : User.IsInRole(AppRoles.Donor) ? AppRoles.Donor : AppRoles.Beneficiary;
+    var cards = role switch
+    {
+        AppRoles.Admin => new[] { ("Manage users", "Module 8"), ("Categories", "Module 3"), ("Records", "Module 7") },
+        AppRoles.Donor => new[] { ("List an item", "Module 2"), ("Requests received", "Module 6"), ("My donations", "Module 7") },
+        _ => new[] { ("Browse resources", "Module 4"), ("My requests", "Module 5"), ("Help assistant", "Module 9") }
+    };
+    var first = ((string?)ViewBag.Name ?? "there").Split(' ')[0];
+}
+<section class="dash">
+    <span class="pill"><i class="spark"></i> @role.ToUpper()</span>
+    <h1>Welcome, <em>@first.</em></h1>
+    <p class="lead">Your email is verified and your account is ready. The other modules plug in here as they are built.</p>
+    <div class="grid">
+        @foreach (var (title, module) in cards)
+        {
+            <div class="tile">
+                <h3>@title</h3>
+                <span class="soon">@module · Coming soon</span>
+            </div>
+        }
+    </div>
+</section>

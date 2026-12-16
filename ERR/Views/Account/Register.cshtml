@@ -1,0 +1,59 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Create account";
+    ViewData["Nav"] = "register";
+}
+<span class="pill sm"><i class="spark"></i> CREATE ACCOUNT</span>
+<h2>Join the network</h2>
+<p class="sub">Start sharing or receiving essential resources in your community.</p>
+<partial name="_Alerts" />
+
+<form asp-action="Register" method="post" novalidate>
+    <span class="lbl">Choose your role</span>
+    <div class="roles">
+        <label class="role">
+            <input type="radio" asp-for="Role" value="Donor" />
+            <span class="role-box"><b>Donor</b><small>I have items to share</small><i class="dot"></i></span>
+        </label>
+        <label class="role">
+            <input type="radio" asp-for="Role" value="Beneficiary" />
+            <span class="role-box"><b>Beneficiary</b><small>I need items</small><i class="dot"></i></span>
+        </label>
+    </div>
+
+    <label class="lbl" asp-for="FullName">Full name</label>
+    <input asp-for="FullName" class="input" placeholder="Your full name" autocomplete="name" />
+    <span class="field-error" asp-validation-for="FullName"></span>
+
+    <label class="lbl" asp-for="Email">Email address</label>
+    <input asp-for="Email" class="input" placeholder="you@example.com" autocomplete="email" />
+    <span class="field-error" asp-validation-for="Email"></span>
+
+    <label class="lbl" asp-for="PhoneNumber">Mobile number (optional)</label>
+    <input asp-for="PhoneNumber" class="input" placeholder="+919876543210" autocomplete="tel" />
+    <span class="field-error" asp-validation-for="PhoneNumber"></span>
+
+    <div id="orgField" class="@(Model.Role == "Beneficiary" ? "" : "hidden")">
+        <label class="lbl" asp-for="OrgName">Organisation name</label>
+        <input asp-for="OrgName" class="input" placeholder="NGO, old age home or shelter name" />
+        <span class="field-error" asp-validation-for="OrgName"></span>
+    </div>
+
+    <label class="lbl" asp-for="Password">Password</label>
+    <div class="pw">
+        <input asp-for="Password" class="input" autocomplete="new-password" />
+        <button type="button" data-pw>Show</button>
+    </div>
+    <span class="field-error" asp-validation-for="Password"></span>
+
+    <label class="lbl" asp-for="ConfirmPassword">Confirm password</label>
+    <div class="pw">
+        <input asp-for="ConfirmPassword" class="input" autocomplete="new-password" />
+        <button type="button" data-pw>Show</button>
+    </div>
+    <span class="field-error" asp-validation-for="ConfirmPassword"></span>
+
+    <button class="btn" type="submit">Continue to verification →</button>
+</form>
+
+<p class="alt">Already have an account? <a asp-action="Login">Log in</a></p>

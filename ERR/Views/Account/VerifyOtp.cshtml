@@ -1,0 +1,23 @@
+@model VerifyOtpViewModel
+@{
+    ViewData["Title"] = "Verify email";
+    ViewData["Nav"] = "register";
+}
+<span class="pill sm"><i class="spark"></i> VERIFY EMAIL</span>
+<h2>Check your inbox</h2>
+<p class="sub">We sent a 6-digit code to <b>@Model.Email</b>. It expires in 10 minutes.</p>
+<partial name="_Alerts" />
+
+<form asp-action="VerifyOtp" method="post" novalidate>
+    <input type="hidden" asp-for="Email" />
+    <partial name="_OtpBoxes" />
+    <span class="field-error center" asp-validation-for="Code"></span>
+    <button class="btn" type="submit">Verify and continue →</button>
+</form>
+
+<form asp-action="ResendOtp" method="post" class="resend-form">
+    <input type="hidden" name="email" value="@Model.Email" />
+    <button id="resend" class="link-btn" type="submit" data-wait="@(ViewBag.Wait ?? 0)">Resend code</button>
+</form>
+
+<p class="alt">Wrong email? <a asp-action="Register">Start again</a></p>

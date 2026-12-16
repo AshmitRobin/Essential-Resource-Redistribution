@@ -1,0 +1,29 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Log in";
+    ViewData["Nav"] = "login";
+}
+<span class="pill sm"><i class="spark"></i> WELCOME</span>
+<h2>Log in</h2>
+<p class="sub">Use the email and password you registered with.</p>
+<partial name="_Alerts" />
+
+<form asp-action="Login" method="post" novalidate>
+    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+    <label class="lbl" asp-for="Email">Email</label>
+    <input asp-for="Email" class="input" autocomplete="email" />
+    <span class="field-error" asp-validation-for="Email"></span>
+
+    <label class="lbl" asp-for="Password">Password</label>
+    <div class="pw">
+        <input asp-for="Password" class="input" autocomplete="current-password" />
+        <button type="button" data-pw>Show</button>
+    </div>
+    <span class="field-error" asp-validation-for="Password"></span>
+
+    <a class="forgot" asp-action="ForgotPassword">Forgot password?</a>
+    <button class="btn" type="submit">Log in</button>
+</form>
+
+<p class="alt">New here? <a asp-action="Register">Create an account</a></p>

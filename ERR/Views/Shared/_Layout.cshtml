@@ -1,0 +1,37 @@
+@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var name = (string?)ViewBag.Name ?? User.Identity?.Name ?? "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <partial name="_Head" />
+</head>
+<body class="app">
+    <header class="nav">
+        <partial name="_Brand" />
+        @if (signedIn)
+        {
+            <div class="push userbar">
+                <span class="avatar">@(name.Length > 0 ? char.ToUpper(name[0]) : '?')</span>
+                <span class="uname">@name</span>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="link-btn" type="submit">Log out</button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <nav class="seg push"><a asp-controller="Account" asp-action="Login" class="on">Log in</a></nav>
+        }
+    </header>
+
+    <main>@RenderBody()</main>
+
+    <footer class="foot">
+        <span>SHARE MORE · WASTE LESS · MADE FOR IMPACT</span>
+        <span>© 2026 ERR</span>
+    </footer>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

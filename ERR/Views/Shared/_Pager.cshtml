@@ -1,0 +1,21 @@
+@model PagerInfo
+@functions {
+    string Link(int p)
+    {
+        var parts = Context.Request.Query.Where(k => k.Key != "page")
+            .Select(k => $"{Uri.EscapeDataString(k.Key)}={Uri.EscapeDataString(k.Value.ToString())}")
+            .Append($"page={p}");
+        return Context.Request.Path.Value + "?" + string.Join("&", parts);
+    }
+}
+<div class="pager">
+    <span>Page @Model.Page of @Model.Pages · @Model.Total total</span>
+    @if (Model.Pages > 1)
+    {
+        <div class="links">
+            @if (Model.Page > 1) { <a href="@Link(Model.Page - 1)">← Prev</a> } else { <span class="dis">← Prev</span> }
+            <span class="cur">@Model.Page</span>
+            @if (Model.Page < Model.Pages) { <a href="@Link(Model.Page + 1)">Next →</a> } else { <span class="dis">Next →</span> }
+        </div>
+    }
+</div>

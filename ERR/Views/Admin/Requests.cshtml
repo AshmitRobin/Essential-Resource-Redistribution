@@ -1,0 +1,60 @@
+@model PagedList<ERR.Models.Request>
+@{
+    ViewData["Title"] = "Requests";
+    ViewData["Tab"] = "requests";
+}
+<div class="page">
+    <div class="pagehead">
+        <div>
+            <span class="pill"><i class="spark"></i> RECORDS</span>
+            <h1>Request <em>records.</em></h1>
+        </div>
+        <partial name="_RecordTabs" />
+    </div>
+
+    <section class="panel">
+        <form method="get" asp-action="Requests" class="filters">
+            <input class="input" name="q" value="@ViewBag.Q" placeholder="Search item, beneficiary or organisation" />
+            <select class="input" name="status">
+                <option value="">All statuses</option>
+                <option value="Pending" selected="@((string?)ViewBag.Status == "Pending")">Pending</option>
+                <option value="Accepted" selected="@((string?)ViewBag.Status == "Accepted")">Accepted</option>
+                <option value="Rejected" selected="@((string?)ViewBag.Status == "Rejected")">Rejected</option>
+                <option value="Completed" selected="@((string?)ViewBag.Status == "Completed")">Completed</option>
+            </select>
+            <button class="btn-sm fill" type="submit">Filter</button>
+            <a class="btn-sm" asp-action="Requests">Reset</a>
+        </form>
+
+        @if (Model.Items.Count == 0)
+        {
+            <p class="empty">No requests found.</p>
+        }
+        else
+        {
+            <div class="tablewrap">
+                <table class="tbl">
+                    <thead><tr><th>#</th><th>Item</th><th>Requested by</th><th>Donor</th><th>Qty</th><th>Date</th><th>Status</th></tr></thead>
+                    <tbody>
+                    @foreach (var r in Model.Items)
+                    {
+                        <tr>
+                            <td>@r.RequestId</td>
+                            <td><span class="cell-title">@r.Resource?.Name</span></td>
+                            <td>
+                                <span class="cell-title">@r.Beneficiary?.FullName</span>
+                                @if (!string.IsNullOrEmpty(r.Beneficiary?.OrgName)) { <span class="cell-sub">@r.Beneficiary!.OrgName</span> }
+                            </td>
+                            <td>@r.Resource?.Donor?.FullName</td>
+                            <td>@r.QuantityRequested</td>
+                            <td>@r.RequestDate.ToLocalTime().ToString("dd MMM yyyy")</td>
+                            <td><span class="badge s-@r.Status.ToLower()">@r.Status</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <partial name="_Pager" model="Model.Pager" />
+    </section>
+</div>

@@ -1,0 +1,28 @@
+@model Resource
+@{ ViewData["Title"] = "Remove listing"; }
+<div class="page">
+    <div class="panel formcard">
+        <span class="pill sm"><i class="spark"></i> REMOVE LISTING</span>
+        <h2>Remove this listing?</h2>
+        <p class="sub">It will be hidden from beneficiaries and any pending requests on it will be rejected. You can restore it later.</p>
+
+        <dl class="summary">
+            <div><dt>Item</dt><dd>@Model.Name</dd></div>
+            <div><dt>Category</dt><dd>@Model.Category?.CategoryName</dd></div>
+            <div><dt>Donor</dt><dd>@Model.Donor?.FullName</dd></div>
+            <div><dt>Quantity</dt><dd>@Model.Quantity</dd></div>
+            @if (!string.IsNullOrEmpty(Model.Description)) { <div><dt>Description</dt><dd>@Model.Description</dd></div> }
+        </dl>
+
+        @if (ViewBag.Error is string error) { <div class="alert err">@error</div> }
+
+        <form asp-action="RemoveListing" asp-route-id="@Model.ResourceId" method="post">
+            <label class="lbl" for="reason">Reason for removing</label>
+            <textarea id="reason" name="reason" class="input" rows="4" maxlength="300" placeholder="For example: incorrect details, unsuitable item, duplicate listing">@ViewBag.Reason</textarea>
+            <div class="btnrow">
+                <a class="btn ghost" asp-action="Listings">Cancel</a>
+                <button class="btn danger" type="submit">Remove listing</button>
+            </div>
+        </form>
+    </div>
+</div>

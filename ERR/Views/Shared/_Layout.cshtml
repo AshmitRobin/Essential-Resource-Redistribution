@@ -1,6 +1,10 @@
 @{
     var signedIn = User.Identity?.IsAuthenticated == true;
+    var isAdmin = signedIn && User.IsInRole(AppRoles.Admin);
     var name = (string?)ViewBag.Name ?? User.Identity?.Name ?? "";
+    var path = Context.Request.Path.Value ?? "";
+    bool On(params string[] keys) => keys.Any(k => path.Equals("/Admin/" + k, StringComparison.OrdinalIgnoreCase));
+    var home = path.Equals("/Admin", StringComparison.OrdinalIgnoreCase) || On("Index");
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -8,11 +12,21 @@
     <partial name="_Head" />
 </head>
 <body class="app">
-    <header class="nav">
+    <header class="nav @(isAdmin ? "has-links" : "")">
         <partial name="_Brand" />
+        @if (isAdmin)
+        {
+            <nav class="seg adminnav">
+                <a asp-controller="Admin" asp-action="Index" class="@(home ? "on" : "")">Dashboard</a>
+                <a asp-controller="Admin" asp-action="Users" class="@(On("Users") ? "on" : "")">Users</a>
+                <a asp-controller="Admin" asp-action="Listings" class="@(On("Listings", "RemoveListing") ? "on" : "")">Listings</a>
+                <a asp-controller="Admin" asp-action="Categories" class="@(On("Categories", "EditCategory") ? "on" : "")">Categories</a>
+                <a asp-controller="Admin" asp-action="Requests" class="@(On("Requests", "Distributions") ? "on" : "")">Records</a>
+            </nav>
+        }
         @if (signedIn)
         {
-            <div class="push userbar">
+            <div class="@(isAdmin ? "" : "push") userbar">
                 <span class="avatar">@(name.Length > 0 ? char.ToUpper(name[0]) : '?')</span>
                 <span class="uname">@name</span>
                 <form asp-controller="Account" asp-action="Logout" method="post">

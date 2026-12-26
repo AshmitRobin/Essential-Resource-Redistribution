@@ -1,0 +1,84 @@
+@model PagedList<Resource>
+@{
+    ViewData["Title"] = "Listings";
+    var cats = (List<Category>)ViewBag.Categories;
+}
+<div class="page">
+    <div class="pagehead">
+        <div>
+            <span class="pill"><i class="spark"></i> LISTINGS</span>
+            <h1>Manage <em>listings.</em></h1>
+        </div>
+    </div>
+
+    <partial name="_Alerts" />
+
+    <section class="panel">
+        <form method="get" asp-action="Listings" class="filters">
+            <input class="input" name="q" value="@ViewBag.Q" placeholder="Search item or donor" />
+            <select class="input" name="categoryId">
+                <option value="">All categories</option>
+                @foreach (var c in cats)
+                {
+                    <option value="@c.CategoryId" selected="@((int?)ViewBag.CategoryId == c.CategoryId)">@c.CategoryName</option>
+                }
+            </select>
+            <select class="input" name="status">
+                <option value="">All statuses</option>
+                <option value="Available" selected="@((string?)ViewBag.Status == "Available")">Available</option>
+                <option value="Completed" selected="@((string?)ViewBag.Status == "Completed")">Completed</option>
+                <option value="Removed" selected="@((string?)ViewBag.Status == "Removed")">Removed</option>
+            </select>
+            <button class="btn-sm fill" type="submit">Filter</button>
+            <a class="btn-sm" asp-action="Listings">Reset</a>
+        </form>
+
+        @if (Model.Items.Count == 0)
+        {
+            <p class="empty">No listings match these filters.</p>
+        }
+        else
+        {
+            <div class="tablewrap">
+                <table class="tbl">
+                    <thead><tr><th>Item</th><th>Category</th><th>Donor</th><th>Qty</th><th>Listed</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var r in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <span class="cell-title">@r.Name</span>
+                                @if (!string.IsNullOrEmpty(r.Description)) { <span class="cell-sub clip">@r.Description</span> }
+                            </td>
+                            <td>@r.Category?.CategoryName</td>
+                            <td>@r.Donor?.FullName</td>
+                            <td>@r.Quantity</td>
+                            <td>@r.DateListed.ToLocalTime().ToString("dd MMM yyyy")</td>
+                            <td>
+                                <span class="badge s-@r.Status.ToLower()">@r.Status</span>
+                                @if (r.Status == "Removed" && !string.IsNullOrEmpty(r.RemovedReason)) { <span class="cell-sub clip">@r.RemovedReason</span> }
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    @if (r.Status == "Removed")
+                                    {
+                                        <form asp-action="RestoreListing" method="post" class="inline">
+                                            <input type="hidden" name="id" value="@r.ResourceId" />
+                                            <button class="btn-sm fill" type="submit">Restore</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <a class="btn-sm danger" asp-action="RemoveListing" asp-route-id="@r.ResourceId">Remove</a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <partial name="_Pager" model="Model.Pager" />
+    </section>
+</div>

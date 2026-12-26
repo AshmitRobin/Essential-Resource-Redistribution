@@ -7,7 +7,8 @@ public class AppUser : IdentityUser
     public string FullName { get; set; } = "";
     public string? Address { get; set; }
     public string? OrgName { get; set; }
-    public string Status { get; set; } = "Active";
+    public string Status { get; set; } = Statuses.Active;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
 public static class AppRoles

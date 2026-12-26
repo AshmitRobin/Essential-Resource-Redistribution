@@ -9,7 +9,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddDbContext<AppDbContext>(o =>
-    o.UseMySql(builder.Configuration.GetConnectionString("Default"), new MySqlServerVersion(new Version(8, 0, 36))));
+    o.UseMySql(builder.Configuration.GetConnectionString("Default"), new MySqlServerVersion(new Version(8, 0, 36)),
+        my => my.EnableRetryOnFailure()));
 
 builder.Services.AddIdentity<AppUser, IdentityRole>(o =>
 {
@@ -25,8 +26,11 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(o =>
 builder.Services.ConfigureApplicationCookie(o =>
 {
     o.LoginPath = "/Account/Login";
+    o.AccessDeniedPath = "/Home/Denied";
     o.ExpireTimeSpan = TimeSpan.FromHours(8);
 });
+
+builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(1));
 
 builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("Smtp"));
 builder.Services.AddScoped<EmailService>();

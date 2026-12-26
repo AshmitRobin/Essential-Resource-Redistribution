@@ -1,0 +1,20 @@
+@model Category
+@{ ViewData["Title"] = "Rename category"; }
+<div class="page">
+    <div class="panel formcard">
+        <span class="pill sm"><i class="spark"></i> CATEGORY</span>
+        <h2>Rename category</h2>
+        <p class="sub">Listings keep their category. Only the name changes.</p>
+
+        @if (ViewBag.Error is string error) { <div class="alert err">@error</div> }
+
+        <form asp-action="EditCategory" asp-route-id="@Model.CategoryId" method="post">
+            <label class="lbl" for="name">Category name</label>
+            <input id="name" name="name" class="input" maxlength="60" value="@((string?)ViewBag.Name ?? Model.CategoryName)" />
+            <div class="btnrow">
+                <a class="btn ghost" asp-action="Categories">Cancel</a>
+                <button class="btn" type="submit">Save</button>
+            </div>
+        </form>
+    </div>
+</div>

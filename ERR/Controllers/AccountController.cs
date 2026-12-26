@@ -78,6 +78,11 @@ public class AccountController(UserManager<AppUser> users, SignInManager<AppUser
             {
                 user.EmailConfirmed = true;
                 await users.UpdateAsync(user);
+                if (user.Status != Statuses.Active)
+                {
+                    TempData["Error"] = "Your account has been suspended. Please contact the admin.";
+                    return RedirectToAction(nameof(Login));
+                }
                 await signIn.SignInAsync(user, false);
                 return Home();
             }
@@ -118,6 +123,11 @@ public class AccountController(UserManager<AppUser> users, SignInManager<AppUser
             var check = await signIn.CheckPasswordSignInAsync(user, m.Password, true);
             if (check.Succeeded)
             {
+                if (user.Status != Statuses.Active)
+                {
+                    ModelState.AddModelError("", "Your account has been suspended. Please contact the admin.");
+                    return View(m);
+                }
                 if (!user.EmailConfirmed)
                 {
                     var err = await SendCodeAsync(user, OtpPurpose.Verify);

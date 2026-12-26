@@ -1,0 +1,79 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Admin dashboard";
+    var first = ((string?)ViewBag.Name ?? "Admin").Split(' ')[0];
+}
+<div class="page">
+    <div class="pagehead">
+        <div>
+            <span class="pill"><i class="spark"></i> ADMIN</span>
+            <h1>Welcome, <em>@first.</em></h1>
+            <p class="lead">Keep the network healthy: manage people, listings and categories, and follow every request and handover.</p>
+        </div>
+    </div>
+
+    <partial name="_Alerts" />
+
+    <div class="stats">
+        <a class="stat" asp-action="Users" asp-route-role="Donor"><b>@Model.Donors</b><span>Donors</span></a>
+        <a class="stat" asp-action="Users" asp-route-role="Beneficiary"><b>@Model.Beneficiaries</b><span>Beneficiaries</span></a>
+        <a class="stat" asp-action="Listings" asp-route-status="Available"><b>@Model.ActiveListings</b><span>Active listings</span></a>
+        <a class="stat" asp-action="Requests" asp-route-status="Pending"><b>@Model.PendingRequests</b><span>Pending requests</span></a>
+        <a class="stat" asp-action="Distributions"><b>@Model.Distributions</b><span>Distributions</span></a>
+        <a class="stat" asp-action="Categories"><b>@Model.Categories</b><span>Categories</span></a>
+    </div>
+
+    <div class="cols">
+        <section class="panel">
+            <div class="panelhead"><h3>Newest users</h3><a class="btn-sm" asp-action="Users">View all</a></div>
+            @if (Model.NewUsers.Count == 0)
+            {
+                <p class="empty">No users yet.</p>
+            }
+            else
+            {
+                <div class="tablewrap">
+                    <table class="tbl">
+                        <thead><tr><th>Name</th><th>Role</th><th>Status</th></tr></thead>
+                        <tbody>
+                        @foreach (var u in Model.NewUsers)
+                        {
+                            <tr>
+                                <td><span class="cell-title">@u.FullName</span><span class="cell-sub">@u.Email</span></td>
+                                <td><span class="badge role">@u.Role</span></td>
+                                <td><span class="badge s-@u.Status.ToLower()">@u.Status</span></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section class="panel">
+            <div class="panelhead"><h3>Latest requests</h3><a class="btn-sm" asp-action="Requests">View all</a></div>
+            @if (Model.LatestRequests.Count == 0)
+            {
+                <p class="empty">No requests yet.</p>
+            }
+            else
+            {
+                <div class="tablewrap">
+                    <table class="tbl">
+                        <thead><tr><th>Item</th><th>Requested by</th><th>Status</th></tr></thead>
+                        <tbody>
+                        @foreach (var r in Model.LatestRequests)
+                        {
+                            <tr>
+                                <td><span class="cell-title">@r.Resource?.Name</span><span class="cell-sub">Qty @r.QuantityRequested</span></td>
+                                <td>@r.Beneficiary?.FullName</td>
+                                <td><span class="badge s-@r.Status.ToLower()">@r.Status</span></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+</div>

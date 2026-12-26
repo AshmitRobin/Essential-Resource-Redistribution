@@ -1,0 +1,55 @@
+@model List<CategoryRow>
+@{ ViewData["Title"] = "Categories"; }
+<div class="page">
+    <div class="pagehead">
+        <div>
+            <span class="pill"><i class="spark"></i> CATEGORIES</span>
+            <h1>Manage <em>categories.</em></h1>
+        </div>
+    </div>
+
+    <partial name="_Alerts" />
+
+    <section class="panel">
+        <form asp-action="AddCategory" method="post" class="filters">
+            <input class="input" name="name" maxlength="60" placeholder="New category name, for example Utensils" />
+            <button class="btn-sm fill" type="submit">Add category</button>
+        </form>
+
+        @if (Model.Count == 0)
+        {
+            <p class="empty">No categories yet.</p>
+        }
+        else
+        {
+            <div class="tablewrap">
+                <table class="tbl">
+                    <thead><tr><th>Category</th><th>Listings</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr>
+                            <td><span class="cell-title">@c.Name</span></td>
+                            <td>@c.Listings</td>
+                            <td><span class="badge @(c.IsActive ? "s-active" : "s-suspended")">@(c.IsActive ? "Active" : "Hidden")</span></td>
+                            <td>
+                                <div class="actions">
+                                    <a class="btn-sm" asp-action="EditCategory" asp-route-id="@c.Id">Rename</a>
+                                    <form asp-action="ToggleCategory" method="post" class="inline">
+                                        <input type="hidden" name="id" value="@c.Id" />
+                                        <button class="btn-sm" type="submit">@(c.IsActive ? "Hide" : "Show")</button>
+                                    </form>
+                                    <form asp-action="DeleteCategory" method="post" class="inline" data-confirm="Delete the category @(c.Name)?">
+                                        <input type="hidden" name="id" value="@c.Id" />
+                                        <button class="btn-sm danger" type="submit">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

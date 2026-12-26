@@ -1,0 +1,87 @@
+@model PagedList<UserRow>
+@{ ViewData["Title"] = "Users"; }
+<div class="page">
+    <div class="pagehead">
+        <div>
+            <span class="pill"><i class="spark"></i> USERS</span>
+            <h1>Manage <em>users.</em></h1>
+        </div>
+    </div>
+
+    <partial name="_Alerts" />
+
+    <section class="panel">
+        <form method="get" asp-action="Users" class="filters">
+            <input class="input" name="q" value="@ViewBag.Q" placeholder="Search name, email or organisation" />
+            <select class="input" name="role">
+                <option value="">All roles</option>
+                <option value="Donor" selected="@((string?)ViewBag.Role == "Donor")">Donor</option>
+                <option value="Beneficiary" selected="@((string?)ViewBag.Role == "Beneficiary")">Beneficiary</option>
+                <option value="Admin" selected="@((string?)ViewBag.Role == "Admin")">Admin</option>
+            </select>
+            <select class="input" name="status">
+                <option value="">All statuses</option>
+                <option value="Active" selected="@((string?)ViewBag.Status == "Active")">Active</option>
+                <option value="Suspended" selected="@((string?)ViewBag.Status == "Suspended")">Suspended</option>
+            </select>
+            <button class="btn-sm fill" type="submit">Filter</button>
+            <a class="btn-sm" asp-action="Users">Reset</a>
+        </form>
+
+        @if (Model.Items.Count == 0)
+        {
+            <p class="empty">No users match these filters.</p>
+        }
+        else
+        {
+            <div class="tablewrap">
+                <table class="tbl">
+                    <thead><tr><th>Name</th><th>Role</th><th>Contact</th><th>Joined</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var u in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <span class="cell-title">@u.FullName</span>
+                                @if (!string.IsNullOrEmpty(u.OrgName)) { <span class="cell-sub">@u.OrgName</span> }
+                            </td>
+                            <td><span class="badge role">@u.Role</span></td>
+                            <td>@u.Email<span class="cell-sub">@(u.Phone ?? "—")</span></td>
+                            <td>@(u.CreatedAt.Year > 2000 ? u.CreatedAt.ToLocalTime().ToString("dd MMM yyyy") : "—")</td>
+                            <td><span class="badge s-@u.Status.ToLower()">@u.Status</span></td>
+                            <td>
+                                @if (u.Role != "Admin")
+                                {
+                                    <div class="actions">
+                                        @if (u.Status == "Active")
+                                        {
+                                            <form asp-action="SetUserStatus" method="post" class="inline" data-confirm="Suspend @(u.FullName)? They will be logged out and cannot log in.">
+                                                <input type="hidden" name="id" value="@u.Id" />
+                                                <input type="hidden" name="status" value="Suspended" />
+                                                <button class="btn-sm danger" type="submit">Suspend</button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <form asp-action="SetUserStatus" method="post" class="inline">
+                                                <input type="hidden" name="id" value="@u.Id" />
+                                                <input type="hidden" name="status" value="Active" />
+                                                <button class="btn-sm fill" type="submit">Activate</button>
+                                            </form>
+                                        }
+                                        <form asp-action="DeleteUser" method="post" class="inline" data-confirm="Delete @(u.FullName) permanently?">
+                                            <input type="hidden" name="id" value="@u.Id" />
+                                            <button class="btn-sm danger" type="submit">Delete</button>
+                                        </form>
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <partial name="_Pager" model="Model.Pager" />
+    </section>
+</div>

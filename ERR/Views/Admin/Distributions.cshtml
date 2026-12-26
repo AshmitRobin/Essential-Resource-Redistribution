@@ -1,0 +1,54 @@
+@model PagedList<Distribution>
+@{
+    ViewData["Title"] = "Distributions";
+    ViewData["Tab"] = "distributions";
+}
+<div class="page">
+    <div class="pagehead">
+        <div>
+            <span class="pill"><i class="spark"></i> RECORDS</span>
+            <h1>Distribution <em>records.</em></h1>
+        </div>
+        <partial name="_RecordTabs" />
+    </div>
+
+    <section class="panel">
+        <form method="get" asp-action="Distributions" class="filters">
+            <input class="input" name="q" value="@ViewBag.Q" placeholder="Search item, donor or beneficiary" />
+            <button class="btn-sm fill" type="submit">Search</button>
+            <a class="btn-sm" asp-action="Distributions">Reset</a>
+        </form>
+
+        @if (Model.Items.Count == 0)
+        {
+            <p class="empty">No distributions recorded yet.</p>
+        }
+        else
+        {
+            <div class="tablewrap">
+                <table class="tbl">
+                    <thead><tr><th>#</th><th>Item</th><th>From (donor)</th><th>To (beneficiary)</th><th>Qty</th><th>Date</th><th>Status</th><th>Remarks</th></tr></thead>
+                    <tbody>
+                    @foreach (var d in Model.Items)
+                    {
+                        <tr>
+                            <td>@d.DistributionId</td>
+                            <td><span class="cell-title">@d.Request?.Resource?.Name</span></td>
+                            <td>@d.Request?.Resource?.Donor?.FullName</td>
+                            <td>
+                                <span class="cell-title">@d.Request?.Beneficiary?.FullName</span>
+                                @if (!string.IsNullOrEmpty(d.Request?.Beneficiary?.OrgName)) { <span class="cell-sub">@d.Request!.Beneficiary!.OrgName</span> }
+                            </td>
+                            <td>@d.Request?.QuantityRequested</td>
+                            <td>@d.DistributionDate.ToLocalTime().ToString("dd MMM yyyy")</td>
+                            <td><span class="badge s-@d.Status.ToLower()">@d.Status</span></td>
+                            <td><span class="cell-sub clip">@(d.Remarks ?? "—")</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <partial name="_Pager" model="Model.Pager" />
+    </section>
+</div>

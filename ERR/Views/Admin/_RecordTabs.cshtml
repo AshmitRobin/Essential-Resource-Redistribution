@@ -1,0 +1,5 @@
+@{ var tab = ViewData["Tab"] as string; }
+<nav class="seg tabs">
+    <a asp-action="Requests" class="@(tab == "requests" ? "on" : "")">Requests</a>
+    <a asp-action="Distributions" class="@(tab == "distributions" ? "on" : "")">Distributions</a>
+</nav>
